@@ -43,8 +43,8 @@ public class DocumentDeliveredResponse
         DocumentName = item.DocumentName;
         ExternalDocumentId = item.ExternalDocumentId;
 
-        NewAssignedUsers = item.NewAssignedUserId
-            .Zip(item.NewAssignedUserName, (id, name) => new NewAssignedUserResponse(id, name))
+        NewAssignedUsers = (item.NewAssignedUserId ?? [])
+            .Zip(item.NewAssignedUserName ?? [], (id, name) => new NewAssignedUserResponse(id, name))
             .ToList();
 
         NewWorkflowStatus = item.NewWorkflowStatus;

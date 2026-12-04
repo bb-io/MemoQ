@@ -76,7 +76,7 @@ public class CallbacksList(InvocationContext invocationContext) : MemoqInvocable
             var errorMessage = "[MemoQ callback] Got an error while processing the callback request. "
                 + $"Request method: {webhookRequest.HttpMethod?.Method}"
                 + $"Request body: {webhookRequest.Body}"
-                + $"Exception message: {ex.Message}";
+                + $"Exception message: {ex.InnerException?.Message ?? ex.Message}";
 
             InvocationContext.Logger?.LogError(errorMessage, [ex.Message]);
             throw;
