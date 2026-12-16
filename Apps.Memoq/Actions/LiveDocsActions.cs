@@ -12,7 +12,7 @@ using CorpusInfo = MQS.ServerProject.CorpusInfo;
 
 namespace Apps.Memoq.Actions;
 
-[ActionList("Live docs")]
+[ActionList("LiveDocs")]
 public class LiveDocsActions(InvocationContext invocationContext) : MemoqInvocable(invocationContext)
 {
     [Action("Add LiveDocs corpus to project", Description = "Assigns the corpus to the specified project")]
