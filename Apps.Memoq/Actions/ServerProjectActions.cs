@@ -906,42 +906,8 @@ public class ServerProjectActions(InvocationContext invocationContext, IFileMana
         [ActionParameter] ProjectRequest projectRequest,
         [ActionParameter] PretranslateDocumentsRequest request)
     {
-        var options = new PretranslateOptions
-        {
-            OnlyUnambiguousMatches = request.OnlyUnambiguousMatches ?? true,
-            LockPretranslated = request.LockPretranslated ?? true,
-            UseMT = request.UseMt ?? true,
-            ConfirmLockPretranslated = request.ConfirmLockPreTranslated != null 
-                ? (PretranslateStateToConfirmAndLock)int.Parse(request.ConfirmLockPreTranslated) 
-                : PretranslateStateToConfirmAndLock.ExactMatch,
-            FinalTranslationState = request.FinalTranslationState != null 
-                ? (PretranslateExpectedFinalTranslationState)int.Parse(request.FinalTranslationState) 
-                : PretranslateExpectedFinalTranslationState.NoChange
-        };
-        
-        if (request.PretranslateLookupBehavior != null)
-            options.PretranslateLookupBehavior =
-                (PretranslateLookupBehavior)int.Parse(request.PretranslateLookupBehavior);
-        
-        if (request.TranslationMemoriesGuids != null && request.TranslationMemoriesGuids.Any())
-        {
-            options.ResourceFilter = new PreTransFilter
-            {
-                TMs = request.TranslationMemoriesGuids.Select((x) => GuidExtensions.ParseWithErrorHandling(x)).ToArray()
-            };
-        }
-        
-        options.FragmentAssemblySettings = new FragmentAssemblySettings
-        {
-            IncludeNum = request.IncludeNumbers ?? true,
-            ChangeCase = request.ChangeCase ?? false,
-            IncludeAT = request.IncludeAutoTranslations ?? true,
-            IncludeFrag = request.IncludeFragments ?? true,
-            IncludeNT = request.IncludeNonTranslatables ?? true,
-            IncludeTB = request.IncludeTermBases ?? true,
-            MinCoverage = request.MinCoverage ?? 50,
-            CoverageType = (MatchCoverageType)int.Parse(request.CoverageType ?? "300"),
-        };
+        var projectGuid = GuidExtensions.ParseWithErrorHandling(projectRequest.ProjectGuid);
+        var options = await BuildPretranslateOptions(projectGuid, request);
 
         var guids = request.DocumentGuids?.Select((x) => GuidExtensions.ParseWithErrorHandling(x)).ToArray();
         if (guids != null && guids.Length != 0)
@@ -960,42 +926,8 @@ public class ServerProjectActions(InvocationContext invocationContext, IFileMana
       [ActionParameter] ProjectRequest projectRequest,
       [ActionParameter] PretranslateDocumentsRequest request)
     {
-        var options = new PretranslateOptions
-        {
-            OnlyUnambiguousMatches = request.OnlyUnambiguousMatches ?? true,
-            LockPretranslated = request.LockPretranslated ?? true,
-            UseMT = request.UseMt ?? true,
-            ConfirmLockPretranslated = request.ConfirmLockPreTranslated != null
-                     ? (PretranslateStateToConfirmAndLock)int.Parse(request.ConfirmLockPreTranslated)
-                     : PretranslateStateToConfirmAndLock.ExactMatch,
-            FinalTranslationState = request.FinalTranslationState != null
-                     ? (PretranslateExpectedFinalTranslationState)int.Parse(request.FinalTranslationState)
-                     : PretranslateExpectedFinalTranslationState.NoChange
-        };
-
-        if (request.PretranslateLookupBehavior != null)
-            options.PretranslateLookupBehavior =
-                (PretranslateLookupBehavior)int.Parse(request.PretranslateLookupBehavior);
-
-        if (request.TranslationMemoriesGuids != null && request.TranslationMemoriesGuids.Any())
-        {
-            options.ResourceFilter = new PreTransFilter
-            {
-                TMs = request.TranslationMemoriesGuids.Select((x) => GuidExtensions.ParseWithErrorHandling(x)).ToArray()
-            };
-        }
-
-        options.FragmentAssemblySettings = new FragmentAssemblySettings
-        {
-            IncludeNum = request.IncludeNumbers ?? true,
-            ChangeCase = request.ChangeCase ?? false,
-            IncludeAT = request.IncludeAutoTranslations ?? true,
-            IncludeFrag = request.IncludeFragments ?? true,
-            IncludeNT = request.IncludeNonTranslatables ?? true,
-            IncludeTB = request.IncludeTermBases ?? true,
-            MinCoverage = request.MinCoverage ?? 50,
-            CoverageType = (MatchCoverageType)int.Parse(request.CoverageType ?? "300"),
-        };
+        var projectGuid = GuidExtensions.ParseWithErrorHandling(projectRequest.ProjectGuid);
+        var options = await BuildPretranslateOptions(projectGuid, request);
 
         var documentGuids = request.DocumentGuids?.Select((x) => GuidExtensions.ParseWithErrorHandling(x)).ToArray() ?? [];
 
@@ -1307,5 +1239,72 @@ public class ServerProjectActions(InvocationContext invocationContext, IFileMana
             opts.TagWeightWord = input.TagWeightWord.Value;
 
         return opts;
+    }
+    
+    private async Task<PretranslateOptions> BuildPretranslateOptions(Guid projectGuid, PretranslateDocumentsRequest request)
+    {
+        var options = new PretranslateOptions
+        {
+            OnlyUnambiguousMatches = request.OnlyUnambiguousMatches ?? true,
+            LockPretranslated = request.LockPretranslated ?? true,
+            UseMT = request.UseMt ?? true,
+            ConfirmLockPretranslated = request.ConfirmLockPreTranslated != null
+                ? (PretranslateStateToConfirmAndLock)int.Parse(request.ConfirmLockPreTranslated)
+                : PretranslateStateToConfirmAndLock.ExactMatch,
+            FinalTranslationState = request.FinalTranslationState != null
+                ? (PretranslateExpectedFinalTranslationState)int.Parse(request.FinalTranslationState)
+                : PretranslateExpectedFinalTranslationState.NoChange,
+            ResourceFilter = await BuildResourceFilter(projectGuid, request),
+            FragmentAssemblySettings = new FragmentAssemblySettings
+            {
+                IncludeNum = request.IncludeNumbers ?? true,
+                ChangeCase = request.ChangeCase ?? false,
+                IncludeAT = request.IncludeAutoTranslations ?? true,
+                IncludeFrag = request.IncludeFragments ?? true,
+                IncludeNT = request.IncludeNonTranslatables ?? true,
+                IncludeTB = request.IncludeTermBases ?? true,
+                MinCoverage = request.MinCoverage ?? 50,
+                CoverageType = (MatchCoverageType)int.Parse(request.CoverageType ?? "300"),
+            }
+        };
+
+        if (request.PretranslateLookupBehavior != null)
+            options.PretranslateLookupBehavior = (PretranslateLookupBehavior)int.Parse(request.PretranslateLookupBehavior);
+
+        return options;
+    }
+
+    private async Task<PreTransFilter?> BuildResourceFilter(Guid projectGuid, PretranslateDocumentsRequest request)
+    {
+        var tms = request.TranslationMemoriesGuids?.Select(x => GuidExtensions.ParseWithErrorHandling(x)).ToArray();
+        var corpusGuids = request.LiveDocsCorporaGuids?.Select(x => GuidExtensions.ParseWithErrorHandling(x)).Distinct().ToArray();
+
+        bool hasTms = tms is { Length: > 0 };
+        bool hasCorpora = corpusGuids is { Length: > 0 };
+        if (!hasTms && !hasCorpora)
+            return null;
+
+        CorpusLanguagePair[]? corpora = null;   // null = memoQ uses all project corpora
+        if (!hasCorpora)
+        {
+            return new PreTransFilter
+            {
+                TMs = hasTms ? tms : null,
+                Corpora = corpora
+            };
+        }
+
+        var languages = request.LiveDocsTargetLanguages?.ToArray() is { Length: > 0 } liveDocsLangs ? liveDocsLangs
+            : request.TargetLanguages?.ToArray() is { Length: > 0 } targetLangs ? targetLangs
+            : (await ExecuteWithHandling(() => ProjectService.Service.GetProjectAsync(projectGuid))).TargetLanguageCodes;
+
+        corpora = [.. corpusGuids!.SelectMany(guid => languages.Select(lang =>
+            new CorpusLanguagePair { CorpusGuid = guid, TargetLangCode = lang }))];
+
+        return new PreTransFilter
+        {
+            TMs = hasTms ? tms : null,
+            Corpora = corpora
+        };
     }
 }
