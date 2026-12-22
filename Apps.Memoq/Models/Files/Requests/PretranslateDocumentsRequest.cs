@@ -1,7 +1,9 @@
-﻿using Apps.Memoq.DataSourceHandlers.EnumDataHandlers;
+﻿using Apps.MemoQ.DataSourceHandlers;
+using Apps.Memoq.DataSourceHandlers.EnumDataHandlers;
 using Apps.MemoQ.DataSourceHandlers.EnumDataHandlers;
 using Blackbird.Applications.Sdk.Common;
 using Blackbird.Applications.Sdk.Common.Dictionaries;
+using Blackbird.Applications.Sdk.Common.Dynamic;
 
 namespace Apps.Memoq.Models.Files.Requests;
 
@@ -57,4 +59,12 @@ public class PretranslateDocumentsRequest
 
     [Display("Final translation state", Description = "By default: No change"), StaticDataSource(typeof(FinalTranslationStateDataHandler))]
     public string? FinalTranslationState { get; set; }
+    
+    [Display("LiveDocs corpora IDs", Description = "If not provided, all LiveDocs corpora assigned to the project are used")]
+    [DataSource(typeof(ProjectCorpusDataHandler))]
+    public IEnumerable<string>? LiveDocsCorporaGuids { get; set; }
+
+    [Display("LiveDocs target languages", Description = "If not provided, 'Target languages' is used or all project target languages if that's empty too")] 
+    [StaticDataSource(typeof(TargetLanguageDataHandler))]
+    public IEnumerable<string>? LiveDocsTargetLanguages { get; set; }
 }

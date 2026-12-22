@@ -1,4 +1,5 @@
 ﻿using Apps.Memoq.Actions;
+using Apps.Memoq.Models.Files.Requests;
 using Apps.Memoq.Models.ServerProjects.Requests;
 using Apps.MemoQ.Models.ServerProjects.Requests;
 using Newtonsoft.Json;
@@ -9,7 +10,6 @@ namespace Tests.MemoQ;
 [TestClass]
 public class ServerProjectTests : TestBase
 {
-    private const string PostTranslationProjectGuid = "ec423da3-ecef-ed11-85f6-d05099f919f4";
     private const string LqaProjectGuid = "275b8794-c7e8-f111-8765-a8a15994f72e";
 
     [TestMethod]
@@ -190,5 +190,24 @@ public class ServerProjectTests : TestBase
 
         Console.WriteLine(JsonConvert.SerializeObject(result, Formatting.Indented));
         Assert.IsNotNull(result);
+    }
+
+    [TestMethod]
+    public async Task PretranslateDocuments_ReturnsPretranslateResponse()
+    {
+        // Arrange
+        var actions = new ServerProjectActions(InvocationContext, FileManager);
+        var projectRequest = new ProjectRequest { ProjectGuid = "76a9677c-eeef-f111-8765-a8a15994f72e" };
+        var input = new PretranslateDocumentsRequest
+        {
+            LiveDocsCorporaGuids = ["8638b696-9dbd-44f7-b4ef-bd497634ed7f"],
+            LiveDocsTargetLanguages = ["hun"]
+        };
+
+        // Act
+        var result = await actions.PretranslateDocuments(projectRequest, input);
+
+        // Assert
+        PrintJsonResult(result);
     }
 }
