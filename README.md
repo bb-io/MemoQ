@@ -129,6 +129,12 @@ Another important consideration is that our glossaries implementation adheres to
 
 - **Get/create/delete user**.
 
+### LiveDocs
+
+- **Search LiveDocs corpora** returns all LiveDocs corpora on the server. 
+- **Get LiveDocs corpora assigned to project** returns all LiveDocs corpora assigned to a specific project.
+- **Add LiveDocs corpus to project** assigns a LiveDocs corpus to a project. 
+
 ## Events
 
 - **On file delivered** is triggered when any project file was delivered.
