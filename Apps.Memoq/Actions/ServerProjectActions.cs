@@ -912,12 +912,12 @@ public class ServerProjectActions(InvocationContext invocationContext, IFileMana
         var guids = request.DocumentGuids?.Select((x) => GuidExtensions.ParseWithErrorHandling(x)).ToArray();
         if (guids != null && guids.Length != 0)
         {
-            var resultInfo = await ExecuteWithHandling(() => ProjectService.Service.PretranslateDocumentsAsync(GuidExtensions.ParseWithErrorHandling(projectRequest.ProjectGuid), guids, options));            
+            var resultInfo = await ExecuteWithHandling(() => ProjectService.Service.PretranslateDocumentsAsync(projectGuid, guids, options));            
             return new(resultInfo);
         }
         
         var targetLanguages = request.TargetLanguages?.ToArray();
-        var result = await ExecuteWithHandling(() => ProjectService.Service.PretranslateProjectAsync(GuidExtensions.ParseWithErrorHandling(projectRequest.ProjectGuid), targetLanguages, options));
+        var result = await ExecuteWithHandling(() => ProjectService.Service.PretranslateProjectAsync(projectGuid, targetLanguages, options));
         return new(result);
     }
 
@@ -934,7 +934,7 @@ public class ServerProjectActions(InvocationContext invocationContext, IFileMana
         if (documentGuids.Length > 0)
         {
             var pretranslateDocumentsTaskInfo = await ExecuteWithHandling(() => ProjectService.Service.StartPretranslateDocumentsTaskAsync(
-                GuidExtensions.ParseWithErrorHandling(projectRequest.ProjectGuid),
+                projectGuid,
                 documentGuids,
                 options));
 
@@ -948,9 +948,9 @@ public class ServerProjectActions(InvocationContext invocationContext, IFileMana
 
         var targetLanguages = request.TargetLanguages?.ToArray();
         var pretranslateProjectTaskInfo = await ExecuteWithHandling(() => ProjectService.Service.StartPretranslateProjectTaskAsync(
-                GuidExtensions.ParseWithErrorHandling(projectRequest.ProjectGuid),
-                targetLanguages,
-                options));
+            projectGuid,
+            targetLanguages,
+            options));
 
         return new PretranslateTaskResponse
         {
