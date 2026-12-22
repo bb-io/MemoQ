@@ -51,4 +51,18 @@ public class DataSourceTests : TestBase
         PrintDataHandlerResult(result);
         Assert.IsNotNull(result);
     }
+
+    [TestMethod]
+    public async Task LiveDocsCorpusDataHandler_ReturnsCorpora()
+    {
+        // Arrange
+        var handler = new LiveDocsCorpusDataHandler(InvocationContext);
+
+        // Act
+        var result = await handler.GetDataAsync(new DataSourceContext { }, CancellationToken.None);
+
+        // Assert
+        PrintDataHandlerResult(result);
+        Assert.IsNotNull(result);
+    }
 }

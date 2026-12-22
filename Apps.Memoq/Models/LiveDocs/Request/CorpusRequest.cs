@@ -6,6 +6,6 @@ namespace Apps.Memoq.Models.LiveDocs.Request;
 
 public class CorpusRequest
 {
-    [Display("Corpus ID"), DataSource(typeof(ProjectCorpusDataHandler))]
+    [Display("Corpus ID"), DataSource(typeof(LiveDocsCorpusDataHandler))]
     public string CorpusGuid { get; set; } = string.Empty;
 }
